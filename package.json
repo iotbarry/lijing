@@ -1,10 +1,11 @@
 {
   "name": "lijing-pavement-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "程序猿白瑞 街头立体画生成系统",
   "scripts": {
     "build": "node build.cjs",
+    "build:windows": "node build.cjs && node windows/build.cjs",
     "test": "node qa/geocheck.mjs"
   },
   "dependencies": {

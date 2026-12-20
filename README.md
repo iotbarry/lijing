@@ -1,10 +1,18 @@
 # 程序猿白瑞 街头立体画生成系统
 
-[在线体验](https://bairui.iot-time.com/lijing/) · [下载离线版](https://bairui.iot-time.com/lijing/lijing.html) · [下载源码](https://bairui.iot-time.com/lijing/lijing-source.zip) · [GitHub](https://github.com/iotbarry/lijing)
+[Windows 版](https://github.com/iotbarry/lijing/releases/latest/download/lijing-windows.exe) · [在线体验](https://bairui.iot-time.com/lijing/) · [离线网页版](https://bairui.iot-time.com/lijing/lijing.html) · [下载源码](https://github.com/iotbarry/lijing/archive/refs/tags/v1.1.0.zip) · [GitHub](https://github.com/iotbarry/lijing)
 
 一张站在地面上看起来形状正常的画，从正上方看，远端通常更宽、更长。这个工具从你希望看到的原画出发，按指定的视点计算该铺在地上的图。你可以在预览里拖动视角，比较站在设计位置和偏离位置时的差别。
 
 用新版 Chrome 或 Edge 打开在线版，或双击下载的 `lijing.html` 离线使用。图片和方案在浏览器内处理，无须注册。离开前点「保存方案」下载 `.lj` 文件，之后可以拖回工作区继续编辑。窄屏上可在左上角的作品名菜单里打开「使用指南」。
+
+## Windows 免安装版
+
+1. 在 Windows 10 或 11 上，下载 `lijing-windows.exe`，双击打开。无需管理员权限，只需电脑已有新版 Edge 或 Chrome。程序没有数字签名，请从[项目发布页](https://github.com/iotbarry/lijing/releases)下载。
+2. 导入图片、调整视角、保存方案和导出喷绘都能离线完成。只有主动打开作者网站、源码等网页链接才需要联网。文件通常会保存到「下载」文件夹，若出现保存提示，请自选位置。
+3. 关闭窗口前先点「保存方案」。下次打开程序时，把 `.lj` 文件拖进窗口就能继续编辑。再次双击会打开另一个窗口，原来的工作区仍可使用。
+
+EXE 内置完整离线网页，启动时将它放在 `%LOCALAPPDATA%\BaiRui\Lijing` 下，优先使用 Edge、其次使用 Chrome 的独立窗口和专用浏览器资料目录。若未找到这两种浏览器，会尝试用系统默认程序打开离线网页。无需启动本地服务器。若要移除程序，先保存方案、关闭所有立体画窗口，再删除 EXE 和上述目录。另存的作品请自行保留。
 
 ## 现场操作
 
@@ -35,6 +43,8 @@ npm run build
 ```
 
 构建生成 `dist/index.html` 和内容相同的 `dist/lijing.html`。前者可部署为静态网页，后者可供离线下载。部署时可将 `lijing.html` 和 `lijing-source.zip` 设置为附件下载。若部署到自己的域名，请同步调整 `src/app.js` 中的使用指南链接。网页使用内嵌脚本、图片和本地生成的工作线程。
+
+在 Windows 10 或 11 上，运行 `npm ci` 后执行 `npm run build:windows`，会重新生成离线网页，并用系统自带的 .NET Framework 4.x 编译器生成 `dist/lijing-windows.exe`。只需分发这一个 EXE。构建脚本从网页提取同款图标，从 package.json 读取版本。Windows 入口见 `windows/Lijing.cs`。
 
 - src/geo.mjs 负责针孔投影、地面反算及锁定外框宽或长。平面坐标单位为米，原点是喷绘矩形左上角，横向向右、纵向向下。T 是原画中心对应的地面点，通常不在喷绘外框的几何中心。
 - src/render.js 负责实景、地面展开和原画预览，提供 WebGL 2 和软件绘制两条路径。
