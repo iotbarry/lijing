@@ -1,0 +1,23 @@
+{
+  "name": "lijing-pavement-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "程序猿白瑞 街头立体画生成系统",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node qa/geocheck.mjs"
+  },
+  "dependencies": {
+    "@tabler/icons": "^3.60.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "sharp": "^0.35.6"
+  },
+  "license": "MIT",
+  "author": "白瑞",
+  "homepage": "https://bairui.iot-time.com/lijing/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iotbarry/lijing.git"
+  }
+}

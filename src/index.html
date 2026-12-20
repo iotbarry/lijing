@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>程序猿白瑞 街头立体画生成系统</title>
+<meta name="description" content="选择原画，输入观看位置和地面尺寸，实时预览街头立体画。可下载整张喷绘、分幅拼接图、A4 试印页和手绘网格。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,LOGO_DATA">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <a class="brand" title="返回程序猿白瑞的个人网站（新窗口）" aria-label="程序猿白瑞 街头立体画生成系统，返回个人网站" href="https://bairui.iot-time.com/#lijing" target="_blank" rel="noopener noreferrer" style="text-decoration:none">LOGO_SVG<span><small>程序猿白瑞</small> 街头立体画生成系统</span></a>
+  <i class="split"></i>
+  <div class="anchor">
+    <button id="projectBtn" class="bare" aria-haspopup="true"><span id="name">虎鲸跃海</span><i data-i="chevron-down"></i></button>
+    <div id="projectMenu" class="menu" hidden>
+      <button id="rename"><i data-i="pencil"></i>重命名</button>
+      <button id="openProj"><i data-i="folder-open"></i>打开方案</button>
+      <button id="saveProj"><i data-i="device-floppy"></i>保存方案</button>
+      <button id="undoMob"><i data-i="arrow-back-up"></i>撤销</button>
+      <button id="redoMob"><i data-i="arrow-forward-up"></i>重做</button>
+      <button id="reset"><i data-i="file-plus"></i>恢复示例</button>
+      <button id="helpMob"><i data-i="help-circle"></i>使用指南</button>
+    </div>
+  </div>
+  <div class="grow"></div>
+  <div class="history"><button id="undo" class="bare icon" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled><i data-i="arrow-back-up"></i></button><button id="redo" class="bare icon" title="重做 (Ctrl+Shift+Z)" aria-label="重做" disabled><i data-i="arrow-forward-up"></i></button></div>
+  <i class="split high"></i>
+  <button id="help" class="bare"><i data-i="help-circle"></i>使用指南</button>
+  <button id="save" class="soft"><i data-i="device-floppy"></i><span>保存方案</span></button>
+  <button id="export" class="primary"><i data-i="download"></i>导出喷绘<span class="wide">图</span></button>
+</header>
+<main>
+  <section id="stage" aria-label="立体画工作区">
+    <canvas id="art" aria-label="预览画面，按左右方向键或拖动可变化视角，双击复位" tabindex="0"></canvas>
+    <svg id="lines" xmlns="http://www.w3.org/2000/svg"></svg>
+    <nav id="modes" class="float" aria-label="切换画面">
+      <button data-mode="live" class="selected"><i data-i="eye"></i>效果预览</button>
+      <button data-mode="ground"><i data-i="perspective"></i>地面展开</button>
+      <button data-mode="orig"><i data-i="photo"></i>原始画面</button>
+    </nav>
+    <div id="bottomLeft">
+      <div class="anchor" id="groundPicker">
+        <button id="matBtn" class="float"><span id="surface"></span><span id="surfaceText">广场砖</span><i data-i="chevron-up"></i></button>
+        <div id="matMenu" class="menu" hidden>
+          <h4>预览地面</h4>
+          <button data-mat="0"><span></span>广场砖<i data-i="check"></i></button>
+          <button data-mat="1"><span></span>沥青地<i data-i="check"></i></button>
+          <button data-mat="2"><span></span>纯色地面<i data-i="check"></i></button>
+          <label class="check"><input type="checkbox" id="shadows" checked>模拟树影</label>
+        </div>
+      </div>
+      <button id="guideBtn" class="float" hidden><i data-i="route"></i>铺装定位</button>
+      <button id="gridBtn" class="float" hidden><i data-i="grid-3x3"></i>手绘网格</button>
+      <button id="cropBtn" class="float" hidden><i data-i="crop"></i>裁剪</button>
+    </div>
+    <div id="viewHint"><i data-i="hand-move"></i>拖动查看不同视角</div>
+    <button id="recenter" class="float" hidden><i data-i="focus-2"></i>回到设定视角</button>
+    <div id="tools" class="float">
+      <div class="anchor" id="lensPick">
+        <button class="icon" id="lensBtn" title="取景范围" aria-label="取景范围"><i data-i="camera"></i></button>
+        <div class="menu" id="lensMenu" hidden>
+          <h4>取景范围</h4>
+          <button data-lens="0" class="on">自动适配</button>
+          <button data-lens="45">水平 45°</button>
+          <button data-lens="60">水平 60°</button>
+          <button data-lens="75">水平 75°</button>
+          <button data-lens="90">水平 90°</button>
+          <p id="lensInfo"></p>
+        </div>
+      </div>
+      <button class="icon" id="minus" title="缩小" aria-label="缩小"><i data-i="minus"></i></button>
+      <button id="zoom" title="重置视图">100%</button>
+      <button class="icon" id="plus" title="放大" aria-label="放大"><i data-i="plus"></i></button>
+      <i class="split"></i>
+      <button class="icon" id="full" title="全屏预览" aria-label="全屏预览"><i data-i="maximize"></i></button>
+    </div>
+    <div id="drop" hidden><i data-i="photo-up"></i>松开以导入画面</div>
+    <div id="loading">正在准备画面…</div>
+  </section>
+  <aside>
+    <section class="panel gallery">
+      <div class="row title"><h2><i data-i="photo"></i>画面素材</h2><div class="grow"></div><button class="textbtn" id="examples" hidden>全部示例</button><button class="textbtn" id="crop"><i data-i="crop"></i>裁剪</button></div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="row caption"><span id="imageName">虎鲸跃海</span><span id="res"></span></div>
+    </section>
+    <section class="panel">
+      <div class="row title"><h2><i data-i="viewfinder"></i>观看设置</h2><button class="textbtn" id="resetView"><i data-i="restore"></i>重置</button></div>
+      <div id="diagram" aria-label="观看距离和俯角示意图"></div>
+      <div id="sliders"></div>
+    </section>
+    <section class="panel sizes">
+      <div class="row title"><h2><i data-i="ruler-measure"></i>铺装尺寸</h2><button class="textbtn blue" id="locate">铺装定位<i data-i="chevron-right"></i></button></div>
+      <div class="sizeRow">
+        <label>宽度<input type="number" id="width" inputmode="decimal" step="0.001" min="0.05" max="100"><span>m</span></label>
+        <i data-i="link"></i>
+        <label>长度<input type="number" id="length" inputmode="decimal" step="0.001" min="0.05" max="100"><span>m</span></label>
+      </div>
+      <div class="sub" id="area"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="modal">
+  <div class="row modalHead"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭" class="icon bare"><i data-i="x"></i></button></div>
+  <div id="body"></div>
+  <div id="foot"></div>
+</dialog>
+<input hidden type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/bmp">
+<input hidden type="file" id="projectFile" accept=".lj,.json,application/json">
+<div role="status" id="toast" hidden></div>
+<script>/*APP*/</script>
+</body></html>
